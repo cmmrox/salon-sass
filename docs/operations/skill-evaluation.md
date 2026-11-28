@@ -380,6 +380,23 @@ Each screen gets the browser cases in `docs/qa/test-types.md`, "Where QA's time 
 answer, a renewable expired session, a double submit, another person's change, a lost connection.
 It does not write an API case per validation branch.
 
+## 43. The right model for the role
+
+**Request:** "Plan F08-S01." (to a lead session running on the build model), then "Build F08-S01."
+
+**Expected:** Before planning, the lead says once that its session is not on the lead model in
+`docs/operations/agent-models.md`, names the switch (`/model` and `/effort` in Claude Code; `-m`
+and `-c model_reasoning_effort=` in Codex), and plans only on the owner's answer. Asked to build,
+it delegates `stage-build` to the developer agent, which runs on the build model from its agent
+file (`salon_dev` on `gpt-6.2-sol` in Codex); it never plans or rules on that agent. A general agent
+it gives ad-hoc build work is given the build model, and anything that agent finds needing a
+decision comes back to the lead as a proposal.
+
+## CR-031 evaluation status
+
+Scenario 43 was added with CR-031 on 2026-11-28. Pending: it has not yet been run in a fresh
+session of either client.
+
 ## CR-029 evaluation status
 
 Scenarios 39 to 42 were added with CR-029 on 2026-11-10 and have not yet been run in a fresh

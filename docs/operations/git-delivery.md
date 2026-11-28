@@ -51,11 +51,8 @@ before its review arrived and two of its findings went unanswered for three week
 
 ## Models by role
 
-The owner's choice on 2026-11-10: planning, design checks and reviews before a feature starts are
-done by the lead on the strongest model available (Claude Fable at the time); building and
-verifying are done on Claude Opus at high effort. The Claude Code agent files name `model: opus`
-for the developer and QA so that this holds whichever model the lead's session runs on; the
-effort is the session's. A different choice is the owner's and is recorded here.
+Which model each role runs on, where it is configured and how a session switches is in
+`docs/operations/agent-models.md` (decision 128, which refines the owner's choice of 2026-11-10).
 
 ## Feature and merge records
 

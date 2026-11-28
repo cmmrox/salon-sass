@@ -27,6 +27,7 @@ it is about this product it is in this folder, and nowhere else.
 | Review how usable something is | `qa/review-context.md` |
 | Touch anything that is not local, or prepare a release | `operations/environments-and-releases.md` |
 | Push, open a feature PR, confirm a merge, start the next feature or clean up branches/worktrees | `operations/git-delivery.md` |
+| Choose the model a role, a session or a delegated agent runs on | `operations/agent-models.md` |
 
 A stage's `spec.md` has a "Read first" section naming the documents for that stage. Read those in
 full before starting; this table is for everything the spec did not anticipate.
@@ -56,6 +57,7 @@ full before starting; this table is for everything the spec did not anticipate.
 | `qa/review-context.md` | Who uses the product, what matters to them, and the products it is compared with |
 | `operations/environments-and-releases.md` | The environments, what a test may and may not touch, and the rules this product imposes on a release |
 | `operations/git-delivery.md` | GitHub repository and authorisation, feature PR/merge records, cleanup evidence, and the existing-history transition |
+| `operations/agent-models.md` | The lead model and the build model in Claude Code and Codex, where each is configured, and the switch when a session is on another |
 | `operations/skill-evaluation.md` | The requests used to check that the skills and these documents lead an agent to the right behaviour |
 | `operations/verification-evidence.md` | Developer-gate records, how long a QA pass holds, run progress and interruption |
 | `decisions/DECISION_LOG.md` | Decisions taken, one entry each |
