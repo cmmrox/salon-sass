@@ -84,6 +84,22 @@ def skill(**changes):
     return data
 
 
+ASSIGNMENTS = {
+    "lead": {"covers": ["lead"], "claude": {"model": "claude-lead", "effort": "high"},
+             "codex": {"model": "codex-lead", "effort": "high"}},
+    "build": {"covers": ["developer", "qa"], "claude": {"model": "claude-build", "effort": "high"},
+              "codex": {"model": "codex-build", "effort": "high"}},
+}
+
+
+def agent_models():
+    """The role models document and every file that applies it, all in agreement."""
+    files = {}
+    for path, tier, tool, model_key, effort_key, _efforts in S.AGENT_MODEL_FILES:
+        files[path] = {model_key: ASSIGNMENTS[tier][tool]["model"], effort_key: ASSIGNMENTS[tier][tool]["effort"]}
+    return {"doc": True, "assignments": copy.deepcopy(ASSIGNMENTS), "error": None, "files": files}
+
+
 def bundle(stages=None, features=None, **changes):
     data = {
         "requirements": [
@@ -94,6 +110,7 @@ def bundle(stages=None, features=None, **changes):
         "stages": [stage()] if stages is None else stages,
         "change_requests": [], "releases": [], "skills": [skill()], "generated": {},
         "docs": {"index": True, "unlisted": [], "dangling": [], "pointers": []},
+        "agent_models": agent_models(),
     }
     data.update(changes)
     return copy.deepcopy(data)

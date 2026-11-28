@@ -1,7 +1,7 @@
 ---
 id: CR-031
 title: Each role on its model
-status: approved
+status: implemented
 requested_by: owner
 requested_on: 2026-11-28
 decided_on: 2026-11-28

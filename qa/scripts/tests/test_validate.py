@@ -338,6 +338,56 @@ class ValidateTest(unittest.TestCase):
         self.assertFinding(fx.bundle(skills=[fx.skill(mirror="diverged")]), "is diverged")
         self.assertFinding(fx.bundle(skills=[fx.skill(body_lines=600)]), "keep it under 500")
 
+    # --- the model each role runs on (decision 128) ---
+
+    def model_findings(self, bundle):
+        return validate.check_agent_models(bundle)
+
+    def test_matching_model_configuration_is_clean(self):
+        self.assertEqual(self.model_findings(fx.bundle()), [])
+
+    def test_wrong_agent_model_is_one_finding(self):
+        bundle = fx.bundle()
+        bundle["agent_models"]["files"][".claude/agents/salon-dev.md"]["model"] = "opus"
+        found = self.model_findings(bundle)
+        self.assertEqual(len(found), 1, found)
+        self.assertIn(".claude/agents/salon-dev.md: model is 'opus'", found[0])
+        self.assertIn("'claude-build'", found[0])
+
+    def test_wrong_settings_effort_is_one_finding(self):
+        bundle = fx.bundle()
+        bundle["agent_models"]["files"][".claude/settings.json"]["effortLevel"] = "low"
+        found = self.model_findings(bundle)
+        self.assertEqual(len(found), 1, found)
+        self.assertIn(".claude/settings.json: effortLevel is 'low'", found[0])
+
+    def test_missing_document_block_is_one_finding(self):
+        bundle = fx.bundle()
+        bundle["agent_models"].update(assignments=None, error="has no ```yaml block under '## Assignments'")
+        found = self.model_findings(bundle)
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("docs/operations/agent-models.md: has no ```yaml block", found[0])
+        bundle["agent_models"]["doc"] = False
+        self.assertEqual(len(self.model_findings(bundle)), 1)
+
+    def test_missing_agent_file_is_one_finding(self):
+        bundle = fx.bundle()
+        bundle["agent_models"]["files"][".codex/agents/salon-qa.toml"] = None
+        found = self.model_findings(bundle)
+        self.assertEqual(len(found), 1, found)
+        self.assertIn(".codex/agents/salon-qa.toml: is missing", found[0])
+        self.assertIn("codex-build", found[0])
+
+    def test_tier_without_a_model_or_an_unaccepted_effort_is_reported(self):
+        bundle = fx.bundle()
+        del bundle["agent_models"]["assignments"]["lead"]["codex"]["effort"]
+        self.assertFinding(bundle, "tier 'lead' needs codex.effort")
+        bundle = fx.bundle()
+        for path in (".claude/agents/salon-qa.md", ".claude/agents/salon-dev.md"):
+            bundle["agent_models"]["files"][path]["effort"] = "ultra"
+        bundle["agent_models"]["assignments"]["build"]["claude"]["effort"] = "ultra"
+        self.assertFinding(bundle, "effort 'ultra' is not one of")
+
 
 if __name__ == "__main__":
     unittest.main()
