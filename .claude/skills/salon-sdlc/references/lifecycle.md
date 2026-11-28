@@ -115,8 +115,9 @@ and architecture (`docs/README.md` says where).
    the records the feature adds or changes and what each belongs to, the states and who may change
    them, the events and read interfaces other modules will need, and for every later feature that
    depends on this one, what it will need from this model and whether the model already allows it.
-   Do it on the strongest model available, before any spec: a model that is right for its own spec
-   and wrong for the next feature is the most expensive defect there is, and no test finds it.
+   Do it on the lead model (`docs/operations/agent-models.md`), before any spec: a model that is
+   right for its own spec and wrong for the next feature is the most expensive defect there is, and
+   no test finds it.
 4. **Market check.** Compare the feature's requirements and reference screens with how the products
    the project names as comparisons do the same job (the project's review context says which). List
    what they have that the requirements lack, and put each gap to the owner now as a change request

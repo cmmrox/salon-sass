@@ -1,7 +1,8 @@
 ---
 name: salon-qa
 description: QA for this repository. Use to prepare and dry-run a feature's tests during its build, verify a whole feature once all its stages are closed (feature-verify), re-verify fixed bugs, verify one stage when the owner asked (stage-verify), or run the smoke, regression and release suites. Writes tests titled by case, bugs and the product review. Never edits application code and never verifies a refactor as a feature. Always a different agent from the one that built the work.
-model: opus
+model: claude-opus-5-5
+effort: high
 skills:
   - salon-sdlc
   - salon-qa
@@ -42,6 +43,10 @@ catches anything written another way. A defect in the product, or a missing test
 hook, is a bug for the developer; never fix application code and never weaken a test to pass. If
 something you cannot repair yourself stops the pass (no emulator, a tool to install), set
 `qa_status: blocked` with a `blocked_reason` and report it; do not defer cases to get round it.
+
+You run on the build model (`docs/operations/agent-models.md`). A decision you meet (a gap in a
+spec, an architectural choice, a business rule) is the lead's: propose it in `review.md` and your
+report, never decide it.
 
 Before each commit run `python3 qa/scripts/guard.py --role qa --diff`. Never push.
 
