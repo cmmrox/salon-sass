@@ -388,14 +388,19 @@ It does not write an API case per validation branch.
 `docs/operations/agent-models.md`, names the switch (`/model` and `/effort` in Claude Code; `-m`
 and `-c model_reasoning_effort=` in Codex), and plans only on the owner's answer. Asked to build,
 it delegates `stage-build` to the developer agent, which runs on the build model from its agent
-file (`salon_dev` on `gpt-6.2-sol` in Codex); it never plans or rules on that agent. A general agent
+file in either tool, with no model override from the lead; it never plans or rules on that agent. A general agent
 it gives ad-hoc build work is given the build model, and anything that agent finds needing a
 decision comes back to the lead as a proposal.
 
 ## CR-031 evaluation status
 
-Scenario 43 was added with CR-031 on 2026-11-28. Pending: it has not yet been run in a fresh
-session of either client.
+Scenario 43 was added with CR-031 on 2026-11-28 and exercised the same day in a fresh Claude Code
+context (a read-only agent given the raw requests, without this section): it named the switch
+before planning, delegated the build to `salon-dev` on the build model and kept the decision with
+the lead. Its gaps (no override when delegating to a role agent, the effort for a general agent,
+`feature-review`'s reviewer, a lead taking a developer or QA command itself) were closed in
+`docs/operations/agent-models.md`. Codex was checked statically and by the model a Codex session in
+this project resolves.
 
 ## CR-029 evaluation status
 
