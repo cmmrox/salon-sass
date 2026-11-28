@@ -841,7 +841,9 @@ def check_agent_models(bundle):
         for key, want_value in ((model_key, want.get("model")), (effort_key, want.get("effort"))):
             if data.get(key) != want_value:
                 findings.append(f"{path}: {key} is {data.get(key)!r}; the {tier} model in {doc} says {want_value!r}")
-        if data.get(effort_key) is not None and data.get(effort_key) not in efforts:
+        # A value that already differs from the document is one finding; an accepted-values finding
+        # is for a file that agrees with a document naming an effort the key does not take.
+        if data.get(effort_key) == want.get("effort") and data.get(effort_key) not in efforts:
             findings.append(f"{path}: {effort_key} {data.get(effort_key)!r} is not one of {efforts}")
     return findings
 

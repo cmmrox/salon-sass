@@ -388,6 +388,13 @@ class ValidateTest(unittest.TestCase):
         bundle["agent_models"]["assignments"]["build"]["claude"]["effort"] = "ultra"
         self.assertFinding(bundle, "effort 'ultra' is not one of")
 
+    def test_an_unaccepted_effort_that_differs_from_the_document_is_one_finding(self):
+        bundle = fx.bundle()
+        bundle["agent_models"]["files"][".claude/agents/salon-qa.md"]["effort"] = "ultra"
+        found = self.model_findings(bundle)
+        self.assertEqual(len(found), 1, found)
+        self.assertIn(".claude/agents/salon-qa.md: effort is 'ultra'", found[0])
+
 
 if __name__ == "__main__":
     unittest.main()

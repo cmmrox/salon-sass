@@ -85,7 +85,8 @@ way before starting, and back to the lead model before the next decision.
 
 The project files are defaults, not locks. In Claude Code a `/model` choice, `--model` and
 `ANTHROPIC_MODEL` override the `model` in `.claude/settings.json`, in that order, and
-`CLAUDE_CODE_EFFORT_LEVEL`, `/effort` and `--effort` override `effortLevel`. In Codex `-m` and
+`CLAUDE_CODE_EFFORT_LEVEL`, `/effort` and `--effort` override `effortLevel`; `CLAUDE_CODE_EFFORT_LEVEL`
+also overrides an agent file's `effort`, so it is left unset in this project. In Codex `-m` and
 `-c model_reasoning_effort=` override `.codex/config.toml`. A personal preference goes in
 `.claude/settings.local.json` (not committed, and above `.claude/settings.json`) or on the command
 line; the committed files hold the project's assignment.
