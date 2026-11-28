@@ -9,8 +9,11 @@ import hashlib
 import json
 import os
 import re
+import tomllib
 
 import yaml
+
+from . import schema as S
 
 AC_RE = re.compile(r"^\s*[-*]\s+\**(AC-\d+)\**\s*[:.]", re.M)
 CASE_HEADING_RE = re.compile(r"^#{2,4}\s+(TC-[A-Za-z0-9-]+)", re.M)
@@ -35,7 +38,7 @@ DOCS_NOT_INDEXED = ("docs/brd/source/", "docs/changes/CR-", "docs/api/")
 POINTER_SOURCES = (
     "AGENTS.md", "*/AGENTS.md", "*/*/AGENTS.md", "README.md", "qa/README.md",
     ".claude/skills/*/SKILL.md", ".claude/skills/*/references/*.md", ".claude/skills/*/assets/*",
-    ".claude/skills/*/evals/*.md", ".claude/agents/*.md", ".codex/agents/*.toml",
+    ".claude/skills/*/evals/*.md", ".claude/agents/*.md", ".codex/agents/*.toml", ".codex/config.toml",
     "features/*/README.md", "docs/*.md", "docs/*/*.md",
 )
 
@@ -420,6 +423,55 @@ def _skills():
     return skills
 
 
+ASSIGNMENTS_RE = re.compile(r"^## Assignments\s*$(.*?)(?=^## |\Z)", re.M | re.S)
+
+
+def _config(path):
+    """A tool's configuration file as a dict: JSON, TOML, or a markdown file's YAML frontmatter.
+
+    None when the file is absent; {"_unreadable": reason} when it does not parse."""
+    text = _text(path)
+    if text is None:
+        return None
+    try:
+        if path.endswith(".json"):
+            data = json.loads(text)
+        elif path.endswith(".toml"):
+            data = tomllib.loads(text)
+        else:
+            if not text.startswith("---"):
+                return {"_unreadable": "it has no frontmatter"}
+            data, _body = frontmatter(text)
+    except (ValueError, yaml.YAMLError) as error:
+        return {"_unreadable": str(error).splitlines()[0]}
+    return data if isinstance(data, dict) else {"_unreadable": "it is not a mapping"}
+
+
+def _agent_models():
+    """The role models: the document's yaml block under '## Assignments', and every file that
+    applies them (decision 128). validate.py compares the two."""
+    text = _text(S.AGENT_MODELS_DOC)
+    assignments, error = None, None
+    if text is not None:
+        section = ASSIGNMENTS_RE.search(text)
+        block = re.search(r"```yaml\n(.*?)```", section.group(1), re.S) if section else None
+        if not block:
+            error = "has no ```yaml block under '## Assignments'"
+        else:
+            try:
+                assignments = yaml.safe_load(block.group(1))
+            except yaml.YAMLError as problem:
+                error = f"its yaml block under '## Assignments' does not parse: {str(problem).splitlines()[0]}"
+            if error is None and not isinstance(assignments, dict):
+                assignments, error = None, "its yaml block under '## Assignments' is not a mapping of tiers"
+    return {
+        "doc": text is not None,
+        "assignments": assignments,
+        "error": error,
+        "files": {entry[0]: _config(entry[0]) for entry in S.AGENT_MODEL_FILES},
+    }
+
+
 def _change_requests():
     requests = []
     for path in sorted(glob.glob("docs/changes/CR-*.md")):
@@ -466,6 +518,7 @@ def load(root=".", report_base=None):
             "releases": _releases(),
             "skills": _skills(),
             "docs": _docs(),
+            "agent_models": _agent_models(),
             "generated": {path: _text(path) for path in GENERATED_DOCS},
         }
     finally:

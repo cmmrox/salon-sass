@@ -31,8 +31,10 @@ repository's `docs/` differs. The skill prefix is a placeholder until the produc
 | `.claude/skills/<skill>/` | The real files. Edit here and nowhere else |
 | `.agents/skills/<skill>` | A symlink to the folder above. Codex reads skills from `.agents/skills/` and follows symlinks |
 | `.claude/skills/<skill>/agents/openai.yaml` | Codex display name, short description and invocation policy |
-| `.claude/agents/salon-dev.md`, `salon-qa.md` | Claude Code subagents. They preload the skills and carry the path-ownership hook |
-| `.codex/agents/salon-dev.toml`, `salon-qa.toml` | Codex agents `salon_dev` and `salon_qa`. Codex has no edit hook; the role runs `guard.py --diff` before committing |
+| `.claude/agents/salon-dev.md`, `salon-qa.md` | Claude Code subagents. They preload the skills, carry the path-ownership hook and set the build model |
+| `.codex/agents/salon-dev.toml`, `salon-qa.toml` | Codex agents `salon_dev` and `salon_qa`. They set the build model. Codex has no edit hook; the role runs `guard.py --diff` before committing |
+| `.claude/settings.json` | Claude Code project settings: the lead session's model and effort, and nothing else |
+| `.codex/config.toml` | Codex project configuration: the lead session's model and reasoning effort |
 | `AGENTS.md` | Root guidance, read by both tools. `CLAUDE.md` only imports it |
 | `<folder>/AGENTS.md` with `<folder>/CLAUDE.md` | A few lines per application folder naming the documents to read before working there. Codex reads the nearest `AGENTS.md`; Claude Code reads the `CLAUDE.md` beside it, which imports it |
 | `docs/README.md` | The index of project documents that the skills point to |
@@ -83,6 +85,7 @@ When something goes wrong and the fix is "the agent should have known", add the 
 | Agents | `.claude/agents/*.md`, delegated to by name | `.codex/agents/*.toml`, spawned by name |
 | Path ownership | Blocked at edit time by the hook in the agent file | Checked with `guard.py --diff` before committing |
 | Root guidance | `CLAUDE.md` (imports `AGENTS.md`) | `AGENTS.md` |
+| Role model | `model` and `effortLevel` in `.claude/settings.json`; `model` and `effort` in agent frontmatter | `model` and `model_reasoning_effort` in `.codex/config.toml` and in agent files |
 
 Write instructions that are true in both. Where a step differs, name both forms.
 
@@ -96,8 +99,9 @@ qa/scripts/sdlc validate
 ```
 
 It checks each skill's name, description length, body length, that every reference is linked, that
-long references have a contents list, that the Codex mirror matches, and that every document a
-skill or an `AGENTS.md` points to exists. Then try the change: start
+long references have a contents list, that the Codex mirror matches, that every document a
+skill or an `AGENTS.md` points to exists, and that the model and effort in the settings and agent
+files of both tools match `docs/operations/agent-models.md`. Then try the change: start
 a fresh session, give it a real request the change was meant for, and watch whether the right file
 gets read. The standing set of requests to rerun for this project is
 `docs/operations/skill-evaluation.md`.

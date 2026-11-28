@@ -1,0 +1,3 @@
+# The lead session's model and effort; the source is docs/operations/agent-models.md.
+model = "gpt-6.2-astra"
+model_reasoning_effort = "high"

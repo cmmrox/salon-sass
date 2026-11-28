@@ -807,6 +807,47 @@ def check_docs(bundle):
     return findings
 
 
+def check_agent_models(bundle):
+    """Each role runs on the model its document assigns, and every file that applies it agrees (decision 128)."""
+    findings, models, doc = [], bundle.get("agent_models") or {}, S.AGENT_MODELS_DOC
+    if not models.get("doc"):
+        return [f"{doc}: the role models document is missing; the model configuration cannot be checked"]
+    if models.get("error"):
+        return [f"{doc}: {models['error']}"]
+    assignments, expected = models.get("assignments") or {}, {}
+    for tier in S.AGENT_MODEL_TIERS:
+        entry = assignments.get(tier)
+        if not isinstance(entry, dict):
+            findings.append(f"{doc}: the '## Assignments' block has no '{tier}' tier")
+            continue
+        for tool in S.AGENT_MODEL_TOOLS:
+            values = entry.get(tool) if isinstance(entry.get(tool), dict) else {}
+            for key in ("model", "effort"):
+                if not isinstance(values.get(key), str) or not values.get(key).strip():
+                    findings.append(f"{doc}: tier '{tier}' needs {tool}.{key}")
+            expected[(tier, tool)] = values
+    for path, tier, tool, model_key, effort_key, efforts in S.AGENT_MODEL_FILES:
+        want = expected.get((tier, tool))
+        if want is None:
+            continue
+        data = (models.get("files") or {}).get(path)
+        if data is None:
+            findings.append(f"{path}: is missing; it must set {model_key} = {want.get('model')} and "
+                            f"{effort_key} = {want.get('effort')} (the {tier} model in {doc})")
+            continue
+        if data.get("_unreadable"):
+            findings.append(f"{path}: cannot be read ({data['_unreadable']}), so its model cannot be checked")
+            continue
+        for key, want_value in ((model_key, want.get("model")), (effort_key, want.get("effort"))):
+            if data.get(key) != want_value:
+                findings.append(f"{path}: {key} is {data.get(key)!r}; the {tier} model in {doc} says {want_value!r}")
+        # A value that already differs from the document is one finding; an accepted-values finding
+        # is for a file that agrees with a document naming an effort the key does not take.
+        if data.get(effort_key) == want.get("effort") and data.get(effort_key) not in efforts:
+            findings.append(f"{path}: {effort_key} {data.get(effort_key)!r} is not one of {efforts}")
+    return findings
+
+
 def check_generated(bundle, expected):
     findings = []
     for path, content in (expected or {}).items():
@@ -824,5 +865,6 @@ def validate(bundle, expected_generated=None):
         + check_releases(bundle)
         + check_skills(bundle)
         + check_docs(bundle)
+        + check_agent_models(bundle)
         + check_generated(bundle, expected_generated)
     )

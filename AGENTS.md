@@ -33,6 +33,8 @@ A project fact is never written into a skill, and a skill never restates a docum
 - **Three roles:** the lead plans and closes, the developer builds, QA verifies. The agent that
   built a stage never verifies its feature. In Claude Code delegate to the `salon-dev` and `salon-qa`
   subagents; in Codex spawn the `salon_dev` and `salon_qa` agents; or use separate sessions.
+- **Models:** decisions run on the lead model and building and testing on the build model
+  (`docs/operations/agent-models.md`); the lead never hands a decision to a build-model agent.
 - **State is in files:** `feature.yaml` and `stage.yaml` are the only places status is written, and
   the handoff between roles is read from them and from the bug files. `qa/scripts/sdlc status` says
   whose turn it is.

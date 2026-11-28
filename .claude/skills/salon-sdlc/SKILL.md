@@ -36,6 +36,10 @@ Use these words and no others; "task", "ticket", "slice", "phase" and "sprint" n
 | Developer | Builds stages and refactors, checks criteria on the running product, fixes bugs | Application code, infrastructure, pipeline, unit/integration tests, `status` and `handoff`, bug fix fields | Writes QA automation, specs, docs or skills; edits a test to make it pass |
 | QA | Decides how a feature is tested, writes and runs the tests, files bugs, reviews usability, keeps smoke, regression and release suites | QA automation, `review.md`, `bugs/`, QA fields of the yaml | Edits application code; weakens an assertion; passes work it has not run |
 
+Each role runs on the model `docs/operations/agent-models.md` assigns it: the lead model for
+decisions, the build model for building and testing. The lead never hands a decision to a
+build-model agent, and a lead on another model says so before a decision-making command.
+
 `qa/scripts/guard.py` enforces the paths (`docs/architecture/repository-structure.md`); run
 `python3 qa/scripts/guard.py --role dev --diff` (or `--role qa`) before committing in a role.
 

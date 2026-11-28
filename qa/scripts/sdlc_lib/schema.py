@@ -117,3 +117,22 @@ SKILL_BODY_MAX_LINES = 500
 SKILL_NAME_MAX = 64
 SKILL_DESCRIPTION_MAX = 1024
 REFERENCE_TOC_THRESHOLD = 100
+
+# The model and effort each role runs on (CR-031, decision 128). The document's yaml block under
+# "## Assignments" is the source; every file below must name its tier's model and effort for its
+# tool, with an effort that key accepts.
+AGENT_MODELS_DOC = "docs/operations/agent-models.md"
+AGENT_MODEL_TIERS = ("lead", "build")
+AGENT_MODEL_TOOLS = ("claude", "codex")
+_CLAUDE_SETTINGS_EFFORTS = ("low", "medium", "high", "xhigh")
+_CLAUDE_AGENT_EFFORTS = _CLAUDE_SETTINGS_EFFORTS + ("max",)
+_CODEX_EFFORTS = ("low", "medium", "high", "xhigh", "max")
+# (path, tier, tool, model key, effort key, efforts the key accepts)
+AGENT_MODEL_FILES = (
+    (".claude/settings.json", "lead", "claude", "model", "effortLevel", _CLAUDE_SETTINGS_EFFORTS),
+    (".claude/agents/salon-dev.md", "build", "claude", "model", "effort", _CLAUDE_AGENT_EFFORTS),
+    (".claude/agents/salon-qa.md", "build", "claude", "model", "effort", _CLAUDE_AGENT_EFFORTS),
+    (".codex/config.toml", "lead", "codex", "model", "model_reasoning_effort", _CODEX_EFFORTS),
+    (".codex/agents/salon-dev.toml", "build", "codex", "model", "model_reasoning_effort", _CODEX_EFFORTS),
+    (".codex/agents/salon-qa.toml", "build", "codex", "model", "model_reasoning_effort", _CODEX_EFFORTS),
+)
